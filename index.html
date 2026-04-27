@@ -371,6 +371,34 @@
     border-color: var(--accent);
   }
 
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .choice-btn {
+    background: var(--bg-card);
+    color: var(--fg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    font-size: clamp(18px, 4.5vw, 22px);
+    font-weight: 600;
+    min-height: 60px;
+    text-align: center;
+    transition: transform 0.05s, background 0.15s, border-color 0.15s;
+    box-shadow: var(--shadow);
+  }
+  .choice-btn:active {
+    transform: scale(0.98);
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+  }
+
   /* ========== Result Screen ========== */
   .result-card {
     background: var(--bg-card);
@@ -1507,7 +1535,7 @@ const NBack = {
 const WordFlash = {
   id: 'word_flash',
   label: '⚡ 瞬間単語記憶',
-  defaultConfig: { count: 5, speed: 'standard', source: 'daily_jp', partial: false },
+  defaultConfig: { count: 5, speed: 'standard', source: 'daily_jp' },
   renderConfig(root, cfg) {
     root.appendChild(UI.el('div', { class: 'form-group' }, [
       UI.el('label', {}, ['単語数']),
@@ -1520,13 +1548,9 @@ const WordFlash = {
     root.appendChild(UI.el('div', { class: 'form-group' }, [
       UI.el('label', {}, ['単語ソース']),
       this._seg(['日常語','漢字熟語','英単語','カスタム'], ['daily_jp','kanji_2','english','custom'].indexOf(cfg.source), i => cfg.source = ['daily_jp','kanji_2','english','custom'][i]),
-      UI.el('div', { class: 'hint' }, ['「カスタム」は設定画面で登録した単語リストを使用します'])
+      UI.el('div', { class: 'hint' }, ['「カスタム」は設定画面で登録した単語リストを使用します(余分に4語以上必要)'])
     ]));
-    root.appendChild(UI.el('div', { class: 'form-group' }, [
-      UI.el('label', {}, ['採点モード']),
-      this._seg(['完全一致','部分点あり'], cfg.partial ? 1 : 0, i => cfg.partial = i === 1),
-      UI.el('div', { class: 'hint' }, ['部分点ありは1文字違いまでを半点として加算します'])
-    ]));
+    root.appendChild(UI.el('details', { html: '<summary>遊び方</summary><p>番号付きの単語が一定時間表示されます。消えた後、「N番目の単語はどれ?」という問題が単語数だけ出題され、4択から選びます。</p>' }));
   },
   _seg: DigitSpan._seg,
   _aborted: false,
@@ -1537,14 +1561,17 @@ const WordFlash = {
     let bank;
     if (cfg.source === 'custom') {
       bank = (Storage.get('custom_words', { items: [] }).items || []).filter(Boolean);
-      if (bank.length < cfg.count) {
-        UI.toast('カスタム単語が足りません');
+      if (bank.length < cfg.count + 4) {
+        UI.toast(`カスタム単語が足りません(${cfg.count + 4}語以上必要)`);
         return null;
       }
     } else {
       bank = WORD_BANKS[cfg.source];
     }
-    const words = Util.sample(bank, cfg.count);
+    // Deduplicate bank to avoid same word appearing twice as choices
+    const uniqBank = Array.from(new Set(bank));
+    const words = Util.sample(uniqBank, cfg.count);
+    const distractorPool = uniqBank.filter(w => !words.includes(w));
     const speedMap = { fast: 0.7, standard: 1.0, slow: 1.5 };
     const showMs = Math.max(2500, Math.min(12000, cfg.count * 1000 * speedMap[cfg.speed]));
 
@@ -1560,108 +1587,100 @@ const WordFlash = {
       await Util.sleep(700);
     }
 
-    // Show grid
+    // Show numbered grid (order matters now)
     stimArea.innerHTML = '';
     const cols = cfg.count <= 4 ? 2 : (cfg.count <= 6 ? 2 : 3);
     const grid = UI.el('div', { class: `stim-grid cols-${cols}` });
-    Util.shuffle(words).forEach(w => grid.appendChild(UI.el('div', { class: 'word' }, [w])));
+    words.forEach((w, i) => {
+      const wordEl = UI.el('div', { class: 'word' });
+      wordEl.appendChild(UI.el('div', { style: 'font-size:0.55em;color:var(--fg-muted);margin-bottom:4px' }, [`${i + 1}番目`]));
+      wordEl.appendChild(UI.el('div', {}, [w]));
+      grid.appendChild(wordEl);
+    });
     stimArea.appendChild(grid);
-    status(null, `${cfg.count}語を記憶`);
+    status(null, `${cfg.count}語を順番通りに記憶`);
     await Util.sleep(showMs);
     if (this._aborted) return null;
 
     const shownAt = performance.now();
 
-    // Mask & input
-    root.innerHTML = '';
-    root.appendChild(UI.el('div', { class: 'stim-area' }, [UI.el('div', { class: 'stim-text small' }, ['思い出して入力してください'])]));
-    status(null, '回答中');
-    const inputs = UI.el('div', { class: 'word-inputs' });
-    const fields = [];
-    for (let i = 0; i < cfg.count; i++) {
-      const inp = UI.el('input', { type: 'text', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', placeholder: `${i+1}.` });
-      inputs.appendChild(inp);
-      fields.push(inp);
-    }
-    root.appendChild(inputs);
-    const submitBtn = UI.el('button', { class: 'btn' }, ['採点する']);
-    root.appendChild(submitBtn);
+    // Quiz: ask each position in random order, 4 choices
+    const positions = Util.shuffle(words.map((_, i) => i));
+    const answers = [];
+    let correctCount = 0;
 
-    fields[0].focus();
-    fields.forEach((inp, i) => {
-      inp.addEventListener('keydown', e => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          if (i < fields.length - 1) fields[i + 1].focus();
-          else submit();
-        }
+    for (let qi = 0; qi < positions.length; qi++) {
+      if (this._aborted) return null;
+      const pos = positions[qi];
+      const correct = words[pos];
+
+      // 1 distractor from other shown words (if available), rest from bank
+      const otherShown = words.filter((_, i) => i !== pos);
+      const shownDistractor = otherShown.length ? Util.sample(otherShown, 1) : [];
+      const bankCount = 4 - 1 - shownDistractor.length;
+      const bankDistractors = Util.sample(distractorPool, bankCount);
+      const choices = Util.shuffle([correct, ...shownDistractor, ...bankDistractors]);
+
+      root.innerHTML = '';
+      const qArea = UI.el('div', { class: 'stim-area', style: 'min-height:25vh' });
+      qArea.appendChild(UI.el('div', { class: 'stim-text small', style: 'text-align:center' }, [`${pos + 1}番目の単語は?`]));
+      root.appendChild(qArea);
+
+      status(null, `問題 ${qi + 1} / ${cfg.count}`);
+
+      const choicesEl = UI.el('div', { class: 'choices' });
+      let resolveChoice;
+      const choicePromise = new Promise(res => { resolveChoice = res; });
+      choices.forEach(choice => {
+        const btn = UI.el('button', { class: 'choice-btn' }, [choice]);
+        btn.addEventListener('click', () => resolveChoice(choice));
+        choicesEl.appendChild(btn);
       });
-    });
+      root.appendChild(choicesEl);
 
-    let resolveInput;
-    const inputPromise = new Promise(res => { resolveInput = res; });
-    const submit = () => resolveInput(fields.map(f => f.value.trim()));
-    submitBtn.addEventListener('click', submit);
+      const userChoice = await choicePromise;
+      if (this._aborted) return null;
 
-    const userAnswers = await inputPromise;
-    if (this._aborted) return null;
+      const ok = userChoice === correct;
+      if (ok) correctCount++;
+      answers.push({ pos: pos + 1, correct, user: userChoice, ok });
+
+      // Brief feedback
+      Util.beep(ok ? 880 : 220, 80, ok ? 'sine' : 'sawtooth');
+      root.innerHTML = '';
+      root.appendChild(UI.el('div', { class: 'stim-area' }, [
+        UI.el('div', { class: ok ? 'stim-text small feedback-correct' : 'stim-text small feedback-wrong', style: 'text-align:center' }, [
+          ok ? '✓ 正解' : `✗ 正解は「${correct}」`
+        ])
+      ]));
+      await Util.sleep(800);
+    }
+
     const rtMs = Math.round(performance.now() - shownAt);
+    const accuracy = correctCount / cfg.count;
 
-    // Score (order-independent)
-    const remaining = words.slice();
-    let exact = 0, partial = 0;
-    const matches = [];
-    userAnswers.forEach(ans => {
-      if (!ans) { matches.push({ ans, kind: 'empty', target: null }); return; }
-      // Try exact first
-      const ei = remaining.findIndex(w => w === ans);
-      if (ei >= 0) {
-        exact++;
-        matches.push({ ans, kind: 'exact', target: remaining[ei] });
-        remaining.splice(ei, 1);
-        return;
-      }
-      // Partial: edit distance 1 within remaining
-      if (cfg.partial) {
-        let best = -1, bestD = Infinity;
-        for (let i = 0; i < remaining.length; i++) {
-          const d = Util.editDistance(ans, remaining[i]);
-          if (d <= 1 && d < bestD) { best = i; bestD = d; }
-        }
-        if (best >= 0) {
-          partial++;
-          matches.push({ ans, kind: 'partial', target: remaining[best] });
-          remaining.splice(best, 1);
-          return;
-        }
-      }
-      matches.push({ ans, kind: 'wrong', target: null });
-    });
-    const points = exact + partial * 0.5;
-    const accuracy = points / cfg.count;
-
-    return { shown: cfg.count, exact, partial, accuracy, rtMs, words, matches };
+    return { shown: cfg.count, correct: correctCount, accuracy, rtMs, words, answers };
   },
   renderResult(s) {
     const r = s.result;
     const card = UI.el('div', { class: 'result-card' });
-    card.appendChild(UI.el('div', { class: 'result-label' }, [`正答率 (${s.config.count}語中)`]));
+    card.appendChild(UI.el('div', { class: 'result-label' }, [`正答率 (${s.config.count}問中)`]));
     card.appendChild(UI.el('div', { class: 'result-score' }, [`${Math.round(r.accuracy * 100)}%`]));
     const detail = UI.el('div', { class: 'result-detail' }, [
-      UI.el('div', { class: 'item' }, [UI.el('div', { class: 'v feedback-correct' }, [String(r.exact)]), UI.el('div', { class: 'l' }, ['完全正解'])]),
-      UI.el('div', { class: 'item' }, [UI.el('div', { class: 'v', style: 'color:var(--warning)' }, [String(r.partial)]), UI.el('div', { class: 'l' }, ['部分正解'])]),
+      UI.el('div', { class: 'item' }, [UI.el('div', { class: 'v feedback-correct' }, [String(r.correct)]), UI.el('div', { class: 'l' }, ['正解'])]),
+      UI.el('div', { class: 'item' }, [UI.el('div', { class: 'v feedback-wrong' }, [String(r.shown - r.correct)]), UI.el('div', { class: 'l' }, ['不正解'])]),
       UI.el('div', { class: 'item', style: 'grid-column:span 2' }, [UI.el('div', { class: 'v' }, [`${(r.rtMs / 1000).toFixed(1)}秒`]), UI.el('div', { class: 'l' }, ['回答時間'])])
     ]);
     card.appendChild(detail);
-    // Word breakdown
+    // Per-position breakdown (sorted by position)
     const list = UI.el('div', { style: 'margin-top:16px;text-align:left;display:flex;flex-direction:column;gap:4px' });
-    list.appendChild(UI.el('div', { class: 'result-label', style: 'margin-bottom:4px' }, ['出題された単語']));
-    r.words.forEach(w => {
-      const matched = r.matches.find(m => m.target === w);
-      const kind = matched ? matched.kind : 'wrong';
-      const color = kind === 'exact' ? 'var(--success)' : (kind === 'partial' ? 'var(--warning)' : 'var(--danger)');
-      const mark = kind === 'exact' ? '✓' : (kind === 'partial' ? '△' : '✗');
-      list.appendChild(UI.el('div', { style: `color:${color}` }, [`${mark} ${w}${kind === 'partial' && matched ? `  (入力: ${matched.ans})` : ''}`]));
+    list.appendChild(UI.el('div', { class: 'result-label', style: 'margin-bottom:4px' }, ['位置別の結果']));
+    const sorted = (r.answers || []).slice().sort((a, b) => a.pos - b.pos);
+    sorted.forEach(a => {
+      const color = a.ok ? 'var(--success)' : 'var(--danger)';
+      const mark = a.ok ? '✓' : '✗';
+      const txt = a.ok ? `${a.pos}番目: ${a.correct}` : `${a.pos}番目: ${a.correct}  (回答: ${a.user})`;
+      list.appendChild(UI.el('div', { style: `color:${color}` }, [`${mark} ${txt}`]));
     });
     card.appendChild(list);
     return card;
