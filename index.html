@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a1f2e">
+<title>脳トレ - 短期記憶トレーニング</title>
+<style>
+  /* ========== CSS Variables ========== */
+  :root {
+    --bg: #f7f8fb;
+    --bg-card: #ffffff;
+    --bg-elev: #eef0f6;
+    --fg: #1a1f2e;
+    --fg-muted: #5a6478;
+    --accent: #4a6cf7;
+    --accent-fg: #ffffff;
+    --success: #2ecc71;
+    --danger: #e74c3c;
+    --warning: #f39c12;
+    --border: #d5dae3;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 2px 8px rgba(0,0,0,0.06);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1320;
+      --bg-card: #1a1f2e;
+      --bg-elev: #242b3d;
+      --fg: #e8ecf4;
+      --fg-muted: #8a94a8;
+      --accent: #6c8cff;
+      --accent-fg: #0f1320;
+      --border: #2d3548;
+      --shadow: 0 2px 8px rgba(0,0,0,0.3);
+      --shadow-lg: 0 8px 24px rgba(0,0,0,0.5);
+    }
+  }
+
+  /* ========== Reset & Base ========== */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    font-size: clamp(15px, 3.5vw, 17px);
+    line-height: 1.6;
+    background: var(--bg);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+  button {
+    font-family: inherit;
+    font-size: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  input, select, textarea {
+    font-family: inherit;
+    font-size: inherit;
+  }
+
+  /* ========== Layout ========== */
+  #app {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+  }
+  section[data-screen] {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    padding: clamp(16px, 4vw, 24px);
+    gap: clamp(12px, 3vw, 20px);
+  }
+  section[data-screen].active { display: flex; }
+
+  /* ========== Common Components ========== */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+  .header h1, .header h2 {
+    margin: 0;
+    font-size: clamp(18px, 5vw, 24px);
+    font-weight: 700;
+  }
+  .header-back {
+    background: transparent;
+    border: none;
+    color: var(--fg-muted);
+    padding: 8px 12px;
+    margin-left: -12px;
+    border-radius: var(--radius-sm);
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .header-back:hover { background: var(--bg-elev); }
+
+  .btn {
+    appearance: none;
+    border: none;
+    background: var(--accent);
+    color: var(--accent-fg);
+    padding: 14px 24px;
+    border-radius: var(--radius);
+    font-weight: 600;
+    min-height: 48px;
+    transition: transform 0.05s, opacity 0.15s;
+    text-align: center;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn.secondary {
+    background: var(--bg-elev);
+    color: var(--fg);
+  }
+  .btn.danger {
+    background: var(--danger);
+    color: white;
+  }
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .btn-row .btn { flex: 1; min-width: 120px; }
+
+  /* ========== Home Screen ========== */
+  .mode-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    text-align: left;
+    width: 100%;
+    color: var(--fg);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: transform 0.05s, box-shadow 0.15s;
+  }
+  .mode-card:hover { box-shadow: var(--shadow-lg); }
+  .mode-card:active { transform: scale(0.98); }
+  .mode-card .title {
+    font-size: clamp(18px, 4.5vw, 22px);
+    font-weight: 700;
+  }
+  .mode-card .desc {
+    color: var(--fg-muted);
+    font-size: 0.92em;
+  }
+  .mode-card .best {
+    color: var(--accent);
+    font-size: 0.88em;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+  .home-foot {
+    display: flex;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 16px;
+  }
+  .home-foot .btn { flex: 1; }
+
+  /* ========== Config Screen ========== */
+  .form-group {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .form-group label {
+    font-weight: 600;
+    color: var(--fg);
+  }
+  .form-group .hint {
+    color: var(--fg-muted);
+    font-size: 0.88em;
+  }
+  .seg {
+    display: flex;
+    background: var(--bg-elev);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+    gap: 4px;
+  }
+  .seg button {
+    flex: 1;
+    background: transparent;
+    color: var(--fg-muted);
+    border: none;
+    padding: 10px;
+    border-radius: 6px;
+    font-weight: 600;
+    min-height: 40px;
+  }
+  .seg button.active {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+  textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--fg);
+    resize: vertical;
+  }
+  details {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+  }
+  details summary {
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::before { content: "▸ "; color: var(--fg-muted); }
+  details[open] summary::before { content: "▾ "; }
+  details p { color: var(--fg-muted); margin: 8px 0 0; }
+
+  /* ========== Play Screen ========== */
+  .play-status {
+    display: flex;
+    justify-content: space-between;
+    color: var(--fg-muted);
+    font-size: 0.9em;
+    font-variant-numeric: tabular-nums;
+  }
+  .stim-area {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40vh;
+    padding: 16px;
+  }
+  .stim-text {
+    font-size: clamp(56px, 16vw, 140px);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.05em;
+    user-select: none;
+    text-align: center;
+  }
+  .stim-text.small {
+    font-size: clamp(28px, 8vw, 56px);
+    letter-spacing: normal;
+  }
+  .stim-grid {
+    display: grid;
+    gap: clamp(8px, 2vw, 16px);
+    width: 100%;
+    max-width: 480px;
+  }
+  .stim-grid .word {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    text-align: center;
+    font-size: clamp(20px, 5vw, 28px);
+    font-weight: 600;
+  }
+  .countdown {
+    font-size: clamp(80px, 20vw, 180px);
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .input-area {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .input-area input[type="text"], .input-area input[type="tel"] {
+    width: 100%;
+    padding: 14px;
+    font-size: clamp(20px, 5vw, 28px);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-card);
+    color: var(--fg);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.1em;
+  }
+  .input-area input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    max-width: 360px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .keypad button {
+    background: var(--bg-elev);
+    color: var(--fg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    font-size: clamp(20px, 5vw, 28px);
+    font-weight: 600;
+    min-height: 56px;
+  }
+  .keypad button:active { background: var(--accent); color: var(--accent-fg); }
+  .keypad button.wide { grid-column: span 2; }
+
+  .match-btn {
+    width: 100%;
+    background: var(--accent);
+    color: var(--accent-fg);
+    border: none;
+    border-radius: var(--radius);
+    padding: 24px;
+    font-size: clamp(24px, 6vw, 36px);
+    font-weight: 700;
+    min-height: 96px;
+    box-shadow: var(--shadow);
+  }
+  .match-btn:active { transform: scale(0.97); }
+  .match-btn.flash { animation: flash 0.3s; }
+  @keyframes flash {
+    0% { background: var(--accent); }
+    50% { background: var(--success); }
+    100% { background: var(--accent); }
+  }
+
+  .word-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .word-inputs input {
+    padding: 12px;
+    font-size: 1.1em;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+    color: var(--fg);
+  }
+  .word-inputs input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  /* ========== Result Screen ========== */
+  .result-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    text-align: center;
+  }
+  .result-score {
+    font-size: clamp(48px, 12vw, 72px);
+    font-weight: 700;
+    color: var(--accent);
+    margin: 8px 0;
+  }
+  .result-label {
+    color: var(--fg-muted);
+    font-size: 0.9em;
+  }
+  .result-detail {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 16px;
+    text-align: left;
+  }
+  .result-detail .item {
+    background: var(--bg-elev);
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+  }
+  .result-detail .item .v {
+    font-size: 1.4em;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .result-detail .item .l {
+    color: var(--fg-muted);
+    font-size: 0.85em;
+  }
+  .pb-banner {
+    background: linear-gradient(135deg, var(--accent), #9c27b0);
+    color: white;
+    padding: 12px;
+    border-radius: var(--radius);
+    text-align: center;
+    font-weight: 700;
+    margin-bottom: 12px;
+    animation: pop 0.5s ease-out;
+  }
+  @keyframes pop {
+    0% { transform: scale(0.5); opacity: 0; }
+    60% { transform: scale(1.05); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* ========== Stats Screen ========== */
+  .tabs {
+    display: flex;
+    background: var(--bg-elev);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+    gap: 4px;
+  }
+  .tabs button {
+    flex: 1;
+    background: transparent;
+    color: var(--fg-muted);
+    border: none;
+    padding: 10px;
+    border-radius: 6px;
+    font-weight: 600;
+    min-height: 40px;
+    font-size: 0.95em;
+  }
+  .tabs button.active {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+  .chart-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .chart-card h3 {
+    margin: 0 0 8px;
+    font-size: 1em;
+    color: var(--fg-muted);
+  }
+  .chart-card canvas {
+    width: 100%;
+    height: 200px;
+    display: block;
+  }
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .history-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9em;
+  }
+  .history-item .when { color: var(--fg-muted); }
+  .history-item .score { font-weight: 700; color: var(--accent); }
+  .empty {
+    text-align: center;
+    color: var(--fg-muted);
+    padding: 32px;
+  }
+
+  /* ========== Toast ========== */
+  .toast {
+    position: fixed;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0));
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--fg);
+    color: var(--bg);
+    padding: 12px 20px;
+    border-radius: var(--radius);
+    font-weight: 600;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; }
+
+  /* ========== Responsive ========== */
+  @media (min-width: 768px) {
+    .stim-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .stim-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .stim-grid { grid-template-columns: 1fr; }
+  }
+
+  .feedback-correct { color: var(--success); font-weight: 700; }
+  .feedback-wrong   { color: var(--danger); font-weight: 700; }
+
+  .stim-text.transition { transition: opacity 0.15s; }
+  .hidden-vis { opacity: 0 !important; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== HOME ===== -->
+  <section data-screen="home" class="active">
+    <div class="header">
+      <h1>脳トレ</h1>
+    </div>
+    <p style="color:var(--fg-muted);margin:0">短期記憶を鍛える3つのモード</p>
+
+    <button class="mode-card" data-mode-card="digit_span">
+      <div class="title">🔢 数字記憶</div>
+      <div class="desc">表示された数字を記憶して入力。桁数は自動で調整されます。</div>
+      <div class="best" data-best="digit_span">記録なし</div>
+    </button>
+
+    <button class="mode-card" data-mode-card="n_back">
+      <div class="title">🎯 N-Back</div>
+      <div class="desc">N個前の刺激と同じならボタンを押す。ワーキングメモリ強化。</div>
+      <div class="best" data-best="n_back">記録なし</div>
+    </button>
+
+    <button class="mode-card" data-mode-card="word_flash">
+      <div class="title">⚡ 瞬間単語記憶</div>
+      <div class="desc">複数の単語を一瞬表示。消えた後に思い出して入力。</div>
+      <div class="best" data-best="word_flash">記録なし</div>
+    </button>
+
+    <div class="home-foot">
+      <button class="btn secondary" id="btn-stats">📊 統計</button>
+      <button class="btn secondary" id="btn-settings">⚙ 設定</button>
+    </div>
+  </section>
+
+  <!-- ===== CONFIG ===== -->
+  <section data-screen="config">
+    <div class="header">
+      <button class="header-back" data-back="home">‹ 戻る</button>
+      <h2 id="config-title">設定</h2>
+      <span></span>
+    </div>
+    <div id="config-body"></div>
+    <button class="btn" id="btn-start">開始</button>
+  </section>
+
+  <!-- ===== PLAY ===== -->
+  <section data-screen="play">
+    <div class="play-status">
+      <span id="play-status-l">—</span>
+      <span id="play-status-r">—</span>
+    </div>
+    <div id="play-body" style="flex:1;display:flex;flex-direction:column;gap:12px"></div>
+    <button class="btn secondary" id="btn-abort" style="margin-top:8px">中断</button>
+  </section>
+
+  <!-- ===== RESULT ===== -->
+  <section data-screen="result">
+    <div class="header">
+      <h2>結果</h2>
+    </div>
+    <div id="result-body" aria-live="polite"></div>
+    <div class="btn-row">
+      <button class="btn" id="btn-again">もう一度</button>
+      <button class="btn secondary" id="btn-result-stats">統計</button>
+      <button class="btn secondary" id="btn-result-home">ホーム</button>
+    </div>
+  </section>
+
+  <!-- ===== STATS ===== -->
+  <section data-screen="stats">
+    <div class="header">
+      <button class="header-back" data-back="home">‹ 戻る</button>
+      <h2>統計</h2>
+      <span></span>
+    </div>
+    <div class="tabs" id="stats-tabs">
+      <button data-stats-tab="digit_span" class="active">数字</button>
+      <button data-stats-tab="n_back">N-Back</button>
+      <button data-stats-tab="word_flash">単語</button>
+    </div>
+    <div id="stats-body"></div>
+    <button class="btn danger" id="btn-clear-history" style="margin-top:auto">履歴を削除</button>
+  </section>
+
+  <!-- ===== SETTINGS ===== -->
+  <section data-screen="settings">
+    <div class="header">
+      <button class="header-back" data-back="home">‹ 戻る</button>
+      <h2>設定</h2>
+      <span></span>
+    </div>
+    <div class="form-group">
+      <label>効果音</label>
+      <div class="seg" id="seg-sound">
+        <button data-v="on">ON</button>
+        <button data-v="off">OFF</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>カスタム単語リスト (1行1語)</label>
+      <div class="hint">瞬間単語記憶モードで「カスタム」を選ぶと使用されます</div>
+      <textarea id="custom-words" placeholder="りんご&#10;電車&#10;..."></textarea>
+      <button class="btn" id="btn-save-words">保存</button>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+// ============================================================
+// Util
+// ============================================================
+const Util = {
+  rand(n) { return Math.floor(Math.random() * n); },
+  shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Util.rand(i + 1);
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  },
+  sample(arr, k) { return Util.shuffle(arr).slice(0, k); },
+  sleep(ms) {
+    return new Promise(resolve => {
+      const id = setTimeout(resolve, ms);
+      Util._timers.add(id);
+    });
+  },
+  _timers: new Set(),
+  cancelAllTimers() {
+    Util._timers.forEach(id => clearTimeout(id));
+    Util._timers.clear();
+  },
+  now() { return performance.now(); },
+  // WebAudio beep (lazy-init context after first user gesture)
+  _ac: null,
+  _initAudio() {
+    if (this._ac) return;
+    try { this._ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { this._ac = false; }
+  },
+  beep(freq = 800, ms = 120, type = 'sine') {
+    if (Storage.get('settings', { sound: 'on' }).sound !== 'on') return;
+    this._initAudio();
+    if (!this._ac) return;
+    if (this._ac.state === 'suspended') this._ac.resume();
+    const o = this._ac.createOscillator();
+    const g = this._ac.createGain();
+    o.frequency.value = freq;
+    o.type = type;
+    g.gain.value = 0.0;
+    o.connect(g).connect(this._ac.destination);
+    const t = this._ac.currentTime;
+    g.gain.linearRampToValueAtTime(0.15, t + 0.01);
+    g.gain.linearRampToValueAtTime(0, t + ms / 1000);
+    o.start(t);
+    o.stop(t + ms / 1000 + 0.05);
+  },
+  // ISO date YYYY-MM-DD in local timezone
+  ymd(d = new Date()) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  },
+  // Levenshtein distance (for partial credit in word flash)
+  editDistance(a, b) {
+    if (a === b) return 0;
+    if (!a) return b.length;
+    if (!b) return a.length;
+    const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+    for (let i = 0; i <= a.length; i++) dp[i][0] = i;
+    for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+    for (let i = 1; i <= a.length; i++) {
+      for (let j = 1; j <= b.length; j++) {
+        const cost = a[i-1] === b[j-1] ? 0 : 1;
+        dp[i][j] = Math.min(dp[i-1][j] + 1, dp[i][j-1] + 1, dp[i-1][j-1] + cost);
+      }
+    }
+    return dp[a.length][b.length];
+  },
+  // Inverse normal CDF (Acklam approximation) — for d-prime
+  normInv(p) {
+    if (p <= 0 || p >= 1) return p <= 0 ? -Infinity : Infinity;
+    const a = [-3.969683028665376e+01,  2.209460984245205e+02, -2.759285104469687e+02,  1.383577518672690e+02, -3.066479806614716e+01,  2.506628277459239e+00];
+    const b = [-5.447609879822406e+01,  1.615858368580409e+02, -1.556989798598866e+02,  6.680131188771972e+01, -1.328068155288572e+01];
+    const c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549732539343734e+00,  4.374664141464968e+00,  2.938163982698783e+00];
+    const d = [ 7.784695709041462e-03,  3.224671290700398e-01,  2.445134137142996e+00,  3.754408661907416e+00];
+    const pl = 0.02425, ph = 1 - pl;
+    let q, r;
+    if (p < pl) {
+      q = Math.sqrt(-2 * Math.log(p));
+      return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+    } else if (p <= ph) {
+      q = p - 0.5; r = q * q;
+      return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q / (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+    } else {
+      q = Math.sqrt(-2 * Math.log(1 - p));
+      return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+    }
+  }
+};
+
+// ============================================================
+// Storage
+// ============================================================
+const Storage = {
+  PREFIX: 'bt:',
+  _mem: {}, // fallback when localStorage unavailable
+  _ok: (() => {
+    try { localStorage.setItem('bt:_t', '1'); localStorage.removeItem('bt:_t'); return true; }
+    catch (e) { return false; }
+  })(),
+  get(key, def) {
+    const k = this.PREFIX + key;
+    try {
+      const v = this._ok ? localStorage.getItem(k) : this._mem[k];
+      return v == null ? def : JSON.parse(v);
+    } catch (e) { return def; }
+  },
+  set(key, value) {
+    const k = this.PREFIX + key;
+    const v = JSON.stringify(value);
+    try {
+      if (this._ok) localStorage.setItem(k, v);
+      else this._mem[k] = v;
+    } catch (e) {
+      // Likely quota — trim sessions and retry once
+      if (key !== 'sessions') {
+        const sessions = this.get('sessions', []);
+        if (sessions.length > 50) {
+          const trimmed = sessions.slice(-50);
+          try { localStorage.setItem(this.PREFIX + 'sessions', JSON.stringify(trimmed)); } catch (e2) {}
+          try { localStorage.setItem(k, v); } catch (e2) {}
+        }
+      }
+    }
+  },
+  appendSession(session) {
+    const sessions = this.get('sessions', []);
+    sessions.push(session);
+    if (sessions.length > 500) sessions.splice(0, sessions.length - 500);
+    this.set('sessions', sessions);
+    this._updateBest(session);
+  },
+  _updateBest(s) {
+    const best = this.get('best', {});
+    if (s.mode === 'digit_span') {
+      const sub = s.config.reverse ? 'reverse' : 'forward';
+      best.digit_span = best.digit_span || {};
+      const cur = best.digit_span[sub];
+      if (!cur || s.result.maxSpan > cur.maxSpan) {
+        best.digit_span[sub] = { maxSpan: s.result.maxSpan, at: s.startedAt };
+      }
+    } else if (s.mode === 'n_back') {
+      const k = String(s.config.n);
+      best.n_back = best.n_back || {};
+      const cur = best.n_back[k];
+      if (!cur || (s.result.dPrime != null && (cur.dPrime == null || s.result.dPrime > cur.dPrime))) {
+        best.n_back[k] = { dPrime: s.result.dPrime, accuracy: s.result.accuracy, at: s.startedAt };
+      }
+    } else if (s.mode === 'word_flash') {
+      const k = String(s.config.count);
+      best.word_flash = best.word_flash || {};
+      const cur = best.word_flash[k];
+      if (!cur || s.result.accuracy > cur.accuracy) {
+        best.word_flash[k] = { accuracy: s.result.accuracy, at: s.startedAt };
+      }
+    }
+    this.set('best', best);
+  },
+  init() {
+    if (!this.get('version')) this.set('version', '1');
+  }
+};
+
+// ============================================================
+// UI helpers
+// ============================================================
+const UI = {
+  $(sel, root = document) { return root.querySelector(sel); },
+  $$(sel, root = document) { return Array.from(root.querySelectorAll(sel)); },
+  show(screen) {
+    UI.$$('section[data-screen]').forEach(s => s.classList.toggle('active', s.dataset.screen === screen));
+    window.scrollTo(0, 0);
+  },
+  toast(msg, ms = 1800) {
+    const t = UI.$('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(UI._toastT);
+    UI._toastT = setTimeout(() => t.classList.remove('show'), ms);
+  },
+  el(tag, props = {}, children = []) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (k === 'class') e.className = v;
+      else if (k === 'style') e.style.cssText = v;
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else if (k === 'html') e.innerHTML = v;
+      else e.setAttribute(k, v);
+    }
+    children.forEach(c => e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c));
+    return e;
+  }
+};
+
+// ============================================================
+// App (router + lifecycle)
+// ============================================================
+const App = {
+  currentMode: null,
+  currentConfig: null,
+  lastResult: null,
+  init() {
+    Storage.init();
+    this.bindHome();
+    this.bindConfig();
+    this.bindPlay();
+    this.bindResult();
+    this.bindStats();
+    this.bindSettings();
+    this.refreshHomeBest();
+  },
+  go(screen, payload) {
+    UI.show(screen);
+    if (screen === 'home') this.refreshHomeBest();
+    if (screen === 'stats') Stats.render(this._statsTab || 'digit_span');
+  },
+  bindHome() {
+    UI.$$('[data-mode-card]').forEach(b => b.addEventListener('click', () => {
+      this.currentMode = b.dataset.modeCard;
+      this.openConfig();
+    }));
+    UI.$('#btn-stats').addEventListener('click', () => this.go('stats'));
+    UI.$('#btn-settings').addEventListener('click', () => this.openSettings());
+    UI.$$('[data-back]').forEach(b => b.addEventListener('click', () => this.go(b.dataset.back)));
+  },
+  refreshHomeBest() {
+    const best = Storage.get('best', {});
+    const dsBest = best.digit_span || {};
+    const f = dsBest.forward, r = dsBest.reverse;
+    let dsTxt = '記録なし';
+    if (f || r) {
+      const parts = [];
+      if (f) parts.push(`順 ${f.maxSpan}桁`);
+      if (r) parts.push(`逆 ${r.maxSpan}桁`);
+      dsTxt = '最高 ' + parts.join(' / ');
+    }
+    UI.$('[data-best="digit_span"]').textContent = dsTxt;
+
+    const nb = best.n_back || {};
+    const nbKeys = Object.keys(nb);
+    UI.$('[data-best="n_back"]').textContent = nbKeys.length
+      ? '最高 ' + nbKeys.map(k => `N=${k}: d'${(nb[k].dPrime ?? 0).toFixed(2)}`).join(' / ')
+      : '記録なし';
+
+    const wf = best.word_flash || {};
+    const wfKeys = Object.keys(wf);
+    UI.$('[data-best="word_flash"]').textContent = wfKeys.length
+      ? '最高 ' + wfKeys.map(k => `${k}語: ${Math.round(wf[k].accuracy * 100)}%`).join(' / ')
+      : '記録なし';
+  },
+  openConfig() {
+    const mode = MODES[this.currentMode];
+    UI.$('#config-title').textContent = mode.label;
+    const body = UI.$('#config-body');
+    body.innerHTML = '';
+    this.currentConfig = JSON.parse(JSON.stringify(mode.defaultConfig));
+    mode.renderConfig(body, this.currentConfig);
+    this.go('config');
+  },
+  openSettings() {
+    const settings = Storage.get('settings', { sound: 'on' });
+    UI.$$('#seg-sound button').forEach(b => b.classList.toggle('active', b.dataset.v === settings.sound));
+    UI.$('#custom-words').value = (Storage.get('custom_words', { items: [] }).items || []).join('\n');
+    this.go('settings');
+  },
+  bindConfig() {
+    UI.$('#btn-start').addEventListener('click', () => this.startPlay());
+  },
+  bindPlay() {
+    UI.$('#btn-abort').addEventListener('click', () => {
+      if (!confirm('中断しますか?成績は記録されません。')) return;
+      this.abortPlay();
+    });
+  },
+  bindResult() {
+    UI.$('#btn-again').addEventListener('click', () => this.openConfig());
+    UI.$('#btn-result-home').addEventListener('click', () => this.go('home'));
+    UI.$('#btn-result-stats').addEventListener('click', () => this.go('stats'));
+  },
+  bindStats() {
+    UI.$$('#stats-tabs button').forEach(b => b.addEventListener('click', () => {
+      this._statsTab = b.dataset.statsTab;
+      UI.$$('#stats-tabs button').forEach(x => x.classList.toggle('active', x === b));
+      Stats.render(this._statsTab);
+    }));
+    UI.$('#btn-clear-history').addEventListener('click', () => {
+      if (!confirm('全ての履歴と最高記録を削除します。よろしいですか?')) return;
+      Storage.set('sessions', []);
+      Storage.set('best', {});
+      UI.toast('履歴を削除しました');
+      Stats.render(this._statsTab || 'digit_span');
+      this.refreshHomeBest();
+    });
+  },
+  bindSettings() {
+    UI.$$('#seg-sound button').forEach(b => b.addEventListener('click', () => {
+      UI.$$('#seg-sound button').forEach(x => x.classList.toggle('active', x === b));
+      Storage.set('settings', { sound: b.dataset.v });
+    }));
+    UI.$('#btn-save-words').addEventListener('click', () => {
+      const items = UI.$('#custom-words').value.split('\n').map(s => s.trim()).filter(Boolean);
+      Storage.set('custom_words', { items });
+      UI.toast(`保存しました (${items.length}語)`);
+    });
+  },
+  async startPlay() {
+    const mode = MODES[this.currentMode];
+    const cfg = this.currentConfig;
+    const root = UI.$('#play-body');
+    root.innerHTML = '';
+    UI.$('#play-status-l').textContent = mode.label;
+    UI.$('#play-status-r').textContent = '';
+    this.go('play');
+    try {
+      const startedAt = new Date().toISOString();
+      const t0 = performance.now();
+      const result = await mode.run(root, cfg, (l, r) => {
+        if (l != null) UI.$('#play-status-l').textContent = l;
+        if (r != null) UI.$('#play-status-r').textContent = r;
+      });
+      if (result == null) return; // aborted
+      const session = {
+        id: String(Date.now()),
+        mode: mode.id,
+        startedAt,
+        durationMs: Math.round(performance.now() - t0),
+        config: cfg,
+        result
+      };
+      Storage.appendSession(session);
+      this.lastResult = { session, mode };
+      this.showResult();
+    } catch (e) {
+      console.error(e);
+      UI.toast('エラーが発生しました');
+      this.go('home');
+    }
+  },
+  abortPlay() {
+    Util.cancelAllTimers();
+    if (App._currentMode && typeof App._currentMode.abort === 'function') {
+      App._currentMode.abort();
+    }
+    this.go('home');
+  },
+  showResult() {
+    const { session, mode } = this.lastResult;
+    const body = UI.$('#result-body');
+    body.innerHTML = '';
+    // PB check
+    const best = Storage.get('best', {});
+    let isPB = false;
+    if (mode.id === 'digit_span') {
+      const sub = session.config.reverse ? 'reverse' : 'forward';
+      isPB = best.digit_span?.[sub]?.maxSpan === session.result.maxSpan
+        && session.result.maxSpan >= 4;
+      // Recheck — appendSession already updated best, so equal means we just set it
+    } else if (mode.id === 'n_back') {
+      const k = String(session.config.n);
+      isPB = best.n_back?.[k]?.dPrime === session.result.dPrime;
+    } else if (mode.id === 'word_flash') {
+      const k = String(session.config.count);
+      isPB = best.word_flash?.[k]?.accuracy === session.result.accuracy
+        && session.result.accuracy >= 0.5;
+    }
+    if (isPB) {
+      const banner = UI.el('div', { class: 'pb-banner' }, ['🎉 自己ベスト更新!']);
+      body.appendChild(banner);
+      Util.beep(880, 100); setTimeout(() => Util.beep(1320, 150), 120);
+    }
+    body.appendChild(mode.renderResult(session));
+    this.go('result');
+  }
+};
+
+// ============================================================
+// Stats
+// ============================================================
+const Stats = {
+  render(modeId) {
+    const root = UI.$('#stats-body');
+    root.innerHTML = '';
+    const sessions = Storage.get('sessions', []).filter(s => s.mode === modeId);
+    if (!sessions.length) {
+      root.appendChild(UI.el('div', { class: 'empty' }, ['まだ記録がありません']));
+      return;
+    }
+    // Bar chart card
+    const chartCard = UI.el('div', { class: 'chart-card' });
+    chartCard.appendChild(UI.el('h3', {}, ['直近30日の最高スコア']));
+    const canvas = UI.el('canvas');
+    chartCard.appendChild(canvas);
+    root.appendChild(chartCard);
+
+    // History list
+    const hist = UI.el('div', { class: 'history-list' });
+    hist.appendChild(UI.el('h3', { style: 'margin:16px 0 4px;font-size:1em;color:var(--fg-muted)' }, ['履歴 (最新20件)']));
+    const recent = sessions.slice().reverse().slice(0, 20);
+    recent.forEach(s => {
+      const d = new Date(s.startedAt);
+      const label = `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+      const score = this._scoreLabel(s);
+      const cfg = this._cfgLabel(s);
+      hist.appendChild(UI.el('div', { class: 'history-item' }, [
+        UI.el('span', { class: 'when' }, [`${label}  ${cfg}`]),
+        UI.el('span', { class: 'score' }, [score])
+      ]));
+    });
+    root.appendChild(hist);
+
+    // Draw chart after layout
+    requestAnimationFrame(() => this.drawBarChart(canvas, sessions, modeId));
+  },
+  _scoreLabel(s) {
+    if (s.mode === 'digit_span') return `${s.result.maxSpan}桁`;
+    if (s.mode === 'n_back') return `d'${(s.result.dPrime ?? 0).toFixed(2)}`;
+    if (s.mode === 'word_flash') return `${Math.round(s.result.accuracy * 100)}%`;
+    return '—';
+  },
+  _cfgLabel(s) {
+    if (s.mode === 'digit_span') return s.config.reverse ? '逆順' : '順';
+    if (s.mode === 'n_back') return `N=${s.config.n}`;
+    if (s.mode === 'word_flash') return `${s.config.count}語`;
+    return '';
+  },
+  _scoreValue(s) {
+    if (s.mode === 'digit_span') return s.result.maxSpan;
+    if (s.mode === 'n_back') return Math.max(0, s.result.dPrime ?? 0);
+    if (s.mode === 'word_flash') return s.result.accuracy * 100;
+    return 0;
+  },
+  drawBarChart(canvas, sessions, modeId) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const cssW = rect.width, cssH = rect.height;
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    // Aggregate: latest 30 days, max score per day
+    const today = new Date();
+    const days = [];
+    for (let i = 29; i >= 0; i--) {
+      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+      days.push({ ymd: Util.ymd(d), date: d, score: 0 });
+    }
+    const byDay = new Map(days.map(d => [d.ymd, d]));
+    sessions.forEach(s => {
+      const d = byDay.get(Util.ymd(new Date(s.startedAt)));
+      if (d) d.score = Math.max(d.score, this._scoreValue(s));
+    });
+
+    const maxScore = Math.max(1, ...days.map(d => d.score));
+    const padL = 28, padR = 8, padT = 8, padB = 24;
+    const W = cssW - padL - padR;
+    const H = cssH - padT - padB;
+    const barW = W / days.length;
+
+    // styles from CSS vars
+    const css = getComputedStyle(document.documentElement);
+    const fg = css.getPropertyValue('--fg-muted').trim() || '#888';
+    const accent = css.getPropertyValue('--accent').trim() || '#4a6cf7';
+    const border = css.getPropertyValue('--border').trim() || '#ccc';
+
+    // Y axis labels
+    ctx.fillStyle = fg;
+    ctx.font = '10px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    [0, 0.5, 1].forEach(t => {
+      const y = padT + H - H * t;
+      const v = (maxScore * t);
+      ctx.fillText(modeId === 'word_flash' ? `${Math.round(v)}%` : v.toFixed(modeId === 'n_back' ? 1 : 0), padL - 4, y);
+      ctx.strokeStyle = border;
+      ctx.beginPath();
+      ctx.moveTo(padL, y); ctx.lineTo(cssW - padR, y);
+      ctx.stroke();
+    });
+
+    // Bars
+    ctx.fillStyle = accent;
+    days.forEach((d, i) => {
+      if (!d.score) return;
+      const h = (d.score / maxScore) * H;
+      const x = padL + i * barW + 1;
+      const y = padT + H - h;
+      const w = Math.max(2, barW - 2);
+      const r = Math.min(3, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h);
+      ctx.lineTo(x, y + h);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.fill();
+    });
+
+    // X axis labels (sparse)
+    ctx.fillStyle = fg;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    [0, 9, 19, 29].forEach(i => {
+      const d = days[i].date;
+      ctx.fillText(`${d.getMonth()+1}/${d.getDate()}`, padL + i * barW + barW / 2, padT + H + 4);
+    });
+  }
+};
+
+// ============================================================
+// Word Banks (compact)
+// ============================================================
+const WORD_BANKS = {
+  daily_jp: ['りんご','電車','空港','椅子','時計','財布','机','本','鉛筆','机','傘','靴','帽子','花','犬','猫','鳥','魚','米','水','茶','牛乳','卵','肉','野菜','果物','パン','米','塩','砂糖','醤油','味噌','酒','風','雨','雪','雲','星','月','太陽','山','川','海','森','道','橋','駅','病院','学校','銀行','図書館','公園','店','市場','空','大地','炎','氷','石','金','銀','銅','鉄','木','紙','布','糸','針','箱','袋','鏡','窓','扉','壁','床','屋根','椅子','机','棚','冷蔵庫','洗濯機','掃除機','電話','カメラ','時計','音楽','映画','物語','詩','歌','絵','写真','色','形','音','匂い','味','光','影','夢','記憶','希望','勇気','友達','家族','恋人','先生','医者','警察','選手','歌手','作家','画家','旅人','客','主人','少年','少女','大人','子供','老人','赤ちゃん','男性','女性','人々','心','体','頭','顔','目','耳','口','鼻','手','足','指','髪','歯','胸','腹','背中','腕','脚','膝','肩'],
+  kanji_2: ['経済','哲学','建築','文化','歴史','科学','数学','物理','化学','生物','地理','音楽','美術','体育','英語','国語','理科','社会','政治','法律','医療','教育','研究','開発','設計','実験','調査','分析','評価','改善','改革','創造','発見','発明','技術','産業','工業','農業','漁業','商業','貿易','金融','銀行','証券','保険','投資','資本','市場','企業','会社','組織','団体','機関','制度','規則','法則','原則','理論','概念','思想','宗教','信仰','道徳','倫理','正義','自由','平等','平和','戦争','革命','独立','民主','共和','帝国','王国','国家','政府','議会','選挙','政党','大臣','大統領','首相','市長','知事','議員','官僚','公務','行政','司法','立法','警察','消防','軍隊','防衛','安全','危険','緊急','災害','地震','台風','洪水','火事','事故','事件','犯罪','裁判','逮捕','処罰','救助','救援','支援','協力','貢献','参加','活動','運動','競技','試合','大会','記録','成績','勝利','敗北','努力','挑戦','成功','失敗','幸福','不幸','感謝','感動','驚愕','悲哀','歓喜','怒気','嫉妬','後悔','希望','絶望','理想','現実','空想','想像','記憶','忘却'],
+  english: ['apple','engine','window','garden','bridge','candle','butter','silver','golden','planet','rocket','forest','desert','island','mountain','river','ocean','valley','meadow','horizon','journey','travel','airport','station','village','castle','palace','temple','library','market','school','office','factory','hospital','theater','museum','stadium','harbor','tunnel','highway','keyboard','monitor','speaker','printer','laptop','tablet','battery','cable','antenna','satellite','telescope','microscope','chemistry','biology','physics','algebra','geometry','history','economy','industry','machine','vehicle','airplane','bicycle','vessel','captain','soldier','farmer','teacher','doctor','engineer','scientist','musician','painter','writer','dancer','actor','singer','reporter','manager','officer','student','citizen','customer','partner','neighbor','stranger','traveler','prisoner','witness','servant','lawyer','judge','dentist','nurse','pilot','sailor','baker','butcher','tailor','barber','tourist','golden','silver','copper','marble','crystal','diamond','emerald','ruby','sapphire','feather','blanket','pillow','curtain','carpet','mirror','ceiling','closet','drawer','shelf','furnace','elevator','staircase','balcony','garage','basement','attic','chimney','fountain','statue','column','pillar','arch','dome','tower','wallet','umbrella','glasses']
+};
+
+// ============================================================
+// Mode: Digit Span
+// ============================================================
+const DigitSpan = {
+  id: 'digit_span',
+  label: '🔢 数字記憶',
+  defaultConfig: { reverse: false, speed: 'standard' },
+  renderConfig(root, cfg) {
+    root.appendChild(UI.el('div', { class: 'form-group' }, [
+      UI.el('label', {}, ['モード']),
+      this._seg(['順唱','逆唱'], cfg.reverse ? 1 : 0, i => cfg.reverse = i === 1),
+      UI.el('div', { class: 'hint' }, ['「逆唱」は表示された数字を逆の順序で入力します(より難しい)'])
+    ]));
+    root.appendChild(UI.el('div', { class: 'form-group' }, [
+      UI.el('label', {}, ['表示速度']),
+      this._seg(['速い','標準','遅い'], ['fast','standard','slow'].indexOf(cfg.speed), i => cfg.speed = ['fast','standard','slow'][i])
+    ]));
+    root.appendChild(UI.el('details', { html: '<summary>遊び方</summary><p>3桁から始まり、2回連続正解で1桁増え、不正解で1桁減ります。連続2回不正解、または20試行で終了です。</p>' }));
+  },
+  _seg(labels, activeIdx, onChange) {
+    const seg = UI.el('div', { class: 'seg' });
+    labels.forEach((lab, i) => {
+      const b = UI.el('button', { class: i === activeIdx ? 'active' : '' }, [lab]);
+      b.addEventListener('click', () => {
+        UI.$$('button', seg).forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        onChange(i);
+      });
+      seg.appendChild(b);
+    });
+    return seg;
+  },
+  _aborted: false,
+  abort() { this._aborted = true; },
+  async run(root, cfg, status) {
+    this._aborted = false;
+    App._currentMode = this;
+    const speedMap = { fast: 450, standard: 600, slow: 800 };
+    const perDigit = speedMap[cfg.speed];
+    let span = 3;
+    let trials = 0;
+    let consecCorrect = 0;
+    let consecWrong = 0;
+    let maxSpan = 3;
+    let achievedSpan = 0; // span where 2 consecutive correct
+    let correctCount = 0;
+    const log = [];
+
+    while (trials < 20 && !this._aborted) {
+      trials++;
+      status(null, `第${trials}試行 / ${span}桁`);
+      // Generate digits
+      const digits = Array.from({ length: span }, () => Util.rand(10)).join('');
+
+      // Countdown
+      root.innerHTML = '';
+      const stim = UI.el('div', { class: 'stim-area' }, [UI.el('div', { class: 'countdown' }, ['3'])]);
+      root.appendChild(stim);
+      for (let c = 3; c >= 1; c--) {
+        if (this._aborted) return null;
+        stim.firstChild.textContent = String(c);
+        await Util.sleep(700);
+      }
+      if (this._aborted) return null;
+
+      // Show digits
+      stim.innerHTML = '';
+      const txt = UI.el('div', { class: 'stim-text' }, [digits]);
+      stim.appendChild(txt);
+      const showMs = Math.max(1200, Math.min(6000, span * perDigit));
+      await Util.sleep(showMs);
+      if (this._aborted) return null;
+
+      // Mask & input
+      stim.innerHTML = '';
+      stim.appendChild(UI.el('div', { class: 'stim-text small' }, [cfg.reverse ? '逆順で入力' : '順番通りに入力']));
+      const inputArea = UI.el('div', { class: 'input-area' });
+      const display = UI.el('input', { type: 'tel', inputmode: 'numeric', readonly: 'readonly', placeholder: '・'.repeat(span) });
+      const keypad = UI.el('div', { class: 'keypad' });
+      let entry = '';
+      const updateDisp = () => { display.value = entry + (entry.length < span ? '・'.repeat(span - entry.length) : ''); };
+      updateDisp();
+      const submitBtn = UI.el('button', { class: 'btn' }, ['決定']);
+      submitBtn.disabled = true;
+      const press = (d) => {
+        if (entry.length < span) {
+          entry += d;
+          updateDisp();
+          submitBtn.disabled = entry.length !== span;
+        }
+      };
+      const back = () => {
+        entry = entry.slice(0, -1);
+        updateDisp();
+        submitBtn.disabled = entry.length !== span;
+      };
+      for (let i = 1; i <= 9; i++) {
+        const b = UI.el('button', {}, [String(i)]);
+        b.addEventListener('click', () => press(String(i)));
+        keypad.appendChild(b);
+      }
+      const bDel = UI.el('button', {}, ['⌫']);
+      bDel.addEventListener('click', back);
+      keypad.appendChild(bDel);
+      const b0 = UI.el('button', {}, ['0']);
+      b0.addEventListener('click', () => press('0'));
+      keypad.appendChild(b0);
+      const bSpace = UI.el('button', {}, [' ']);
+      bSpace.style.visibility = 'hidden';
+      keypad.appendChild(bSpace);
+
+      inputArea.appendChild(display);
+      inputArea.appendChild(keypad);
+      inputArea.appendChild(submitBtn);
+      root.appendChild(inputArea);
+
+      // Physical keyboard support
+      const onKey = (e) => {
+        if (/^[0-9]$/.test(e.key)) press(e.key);
+        else if (e.key === 'Backspace') back();
+        else if (e.key === 'Enter' && entry.length === span) submit();
+      };
+      document.addEventListener('keydown', onKey);
+
+      let resolveInput;
+      const inputPromise = new Promise(res => { resolveInput = res; });
+      const submit = () => { if (entry.length === span) resolveInput(entry); };
+      submitBtn.addEventListener('click', submit);
+
+      const userInput = await inputPromise;
+      document.removeEventListener('keydown', onKey);
+      if (this._aborted) return null;
+
+      const expected = cfg.reverse ? digits.split('').reverse().join('') : digits;
+      const ok = userInput === expected;
+      log.push({ span, expected: digits, input: userInput, ok });
+      if (ok) {
+        correctCount++;
+        Util.beep(880, 80);
+        consecCorrect++;
+        consecWrong = 0;
+        if (consecCorrect >= 2) achievedSpan = Math.max(achievedSpan, span);
+        // brief feedback
+        root.innerHTML = '';
+        root.appendChild(UI.el('div', { class: 'stim-area' }, [UI.el('div', { class: 'stim-text small feedback-correct' }, ['✓ 正解'])]));
+        await Util.sleep(600);
+        if (consecCorrect >= 2) { span += 1; consecCorrect = 0; maxSpan = Math.max(maxSpan, span); }
+      } else {
+        Util.beep(220, 200, 'sawtooth');
+        consecCorrect = 0;
+        consecWrong++;
+        root.innerHTML = '';
+        root.appendChild(UI.el('div', { class: 'stim-area' }, [
+          UI.el('div', {}, [
+            UI.el('div', { class: 'stim-text small feedback-wrong' }, ['✗ 不正解']),
+            UI.el('div', { class: 'stim-text small', style: 'margin-top:8px' }, [`正解: ${expected}`])
+          ])
+        ]));
+        await Util.sleep(1400);
+        if (consecWrong >= 2) break;
+        if (span > 3) span -= 1;
+      }
+    }
+
+    return {
+      maxSpan: achievedSpan || Math.max(3, maxSpan - 1),
+      reachedSpan: maxSpan,
+      trials,
+      correct: correctCount,
+      log
+    };
+  },
+  renderResult(s) {
+    const r = s.result;
+    const card = UI.el('div', { class: 'result-card' });
+    card.appendChild(UI.el('div', { class: 'result-label' }, [`${s.config.reverse ? '逆唱' : '順唱'} スパン (連続2回正解できた最大桁数)`]));
+    card.appendChild(UI.el('div', { class: 'result-score' }, [`${r.maxSpan} 桁`]));
+    const detail = UI.el('div', { class: 'result-detail' }, [
+      UI.el('div', { class: 'item' }, [UI.el('div', { class: 'v' }, [String(r.reachedSpan)]), UI.el('div', { class: 'l' }, ['最大到達桁数'])]),
+      UI.el('div', { class: 'item' }, [UI.el('div', { class: 'v' }, [String(r.trials)]), UI.el('div', { class: 'l' }, ['試行回数'])]),
+      UI.el('div', { class: 'item' }, [UI.el('div', { class: 'v' }, [String(r.correct)]), UI.el('div', { class: 'l' }, ['正解数'])]),
+      UI.el('div', { class: 'item' }, [UI.el('div', { class: 'v' }, [`${Math.round(r.correct / Math.max(1, r.trials) * 100)}%`]), UI.el('div', { class: 'l' }, ['正答率'])])
+    ]);
+    card.appendChild(detail);
+    return card;
+  }
+};
+
+// ============================================================
+// Mode: N-Back
+// ============================================================
+const NBack = {
+  id: 'n_back',
+  label: '🎯 N-Back',
+  defaultConfig: { n: 2, length: 'standard', soa: 3000, stim: 'letter' },
+  renderConfig(root, cfg) {
+    root.appendChild(UI.el('div', { class: 'form-group' }, [
+      UI.el('label', {}, ['N (難易度)']),
+      this._seg(['1','2','3'], cfg.n - 1, i => cfg.n = i + 1),
+      UI.el('div', { class: 'hint' }, ['N個前と同じ刺激が出たらMATCHボタン(またはスペースキー)を押します'])
+    ]));
+    root.appendChild(UI.el('div', { class: 'form-group' }, [
+      UI.el('label', {}, ['シーケンス長']),
+      this._seg(['短い','標準','長い'], ['short','standard','long'].indexOf(cfg.length), i => cfg.length = ['short','standard','long'][i])
+    ]));
+    root.appendChild(UI.el('div', { class: 'form-group' }, [
+      UI.el('label', {}, ['刺激間隔(SOA)']),
+      this._seg(['速い 2.5s','標準 3.0s','遅い 3.5s'], [2500,3000,3500].indexOf(cfg.soa), i => cfg.soa = [2500,3000,3500][i])
+    ]));
+    root.appendChild(UI.el('div', { class: 'form-group' }, [
+      UI.el('label', {}, ['刺激の種類']),
+      this._seg(['アルファベット','図形'], cfg.stim === 'shape' ? 1 : 0, i => cfg.stim = i === 0 ? 'letter' : 'shape')
+    ]));
+  },
+  _seg: DigitSpan._seg,
+  _aborted: false,
+  abort() { this._aborted = true; },
+  async run(root, cfg, status) {
+    this._aborted = false;
+    App._currentMode = this;
+    const N = cfg.n;
+    const lenMap = { short: 15, standard: 20, long: 30 };
+    const length = lenMap[cfg.length] + N;
+    const soa = cfg.soa;
+    const stimDur = 500;
+    const stims = cfg.stim === 'letter' ? ['B','C','D','F','G','H','J','K'] : ['●','▲','■','◆','★','♥'];
+
+    // Generate sequence with target rate ~25% (over judgable trials)
+    const judgable = length - N;
+    const targetCount = Math.round(judgable * 0.25);
+    let seq, targets;
+    for (let attempt = 0; attempt < 50; attempt++) {
+      seq = Array.from({ length }, () => stims[Util.rand(stims.length)]);
+      // Force exactly targetCount targets
+      const positions = Util.shuffle(Array.from({ length: judgable }, (_, i) => i + N));
+      const targetPos = new Set(positions.slice(0, targetCount));
+      for (const p of targetPos) seq[p] = seq[p - N];
+      // Verify rate within 20-30%
+      let cnt = 0;
+      for (let i = N; i < length; i++) if (seq[i] === seq[i - N]) cnt++;
+      const rate = cnt / judgable;
+      if (rate >= 0.20 && rate <= 0.32) { targets = targetPos; break; }
+    }
+
+    // Trial loop
+    let hits = 0, misses = 0, fa = 0, cr = 0;
+    const responses = []; // per trial
+
+    // UI
+    root.innerHTML = '';
+    const stimArea = UI.el('div', { class: 'stim-area' });
+    const stimText = UI.el('div', { class: 'stim-text transition' }, ['']);
+    stimArea.appendChild(stimText);
+    root.appendChild(stimArea);
+    const matchBtn = UI.el('button', { class: 'match-btn' }, ['MATCH']);
+    root.appendChild(matchBtn);
+
+    let pressedThisTrial = false;
+    const onPress = () => {
+      if (pressedThisTrial) return;
+      pressedThisTrial = true;
+      matchBtn.classList.add('flash');
+      setTimeout(() => matchBtn.classList.remove('flash'), 300);
+    };
+    matchBtn.addEventListener('click', onPress);
+    const onKey = (e) => { if (e.code === 'Space') { e.preventDefault(); onPress(); } };
+    document.addEventListener('keydown', onKey);
+
+    // Initial brief
+    stimText.textContent = '準備…';
+    await Util.sleep(800);
+    stimText.textContent = '3'; await Util.sleep(700);
+    stimText.textContent = '2'; await Util.sleep(700);
+    stimText.textContent = '1'; await Util.sleep(700);
+
+    const startedAt = performance.now();
+    for (let i = 0; i < length; i++) {
+      if (this._aborted) { document.removeEventListener('keydown', onKey); return null; }
+      pressedThisTrial = false;
+      const trialStart = startedAt + i * soa;
+      // Wait until trialStart
+      const waitMs = Math.max(0, trialStart - performance.now());
+      if (waitMs > 0) await Util.sleep(waitMs);
+
+      // Show stimulus
+      stimText.textContent = seq[i];
+      stimText.classList.remove('hidden-vis');
+      status(null, `${i + 1} / ${length}${i < N ? ' (練習)' : ''}`);
+      await Util.sleep(stimDur);
+      stimText.classList.add('hidden-vis');
+
+      // Wait remainder of SOA
+      const remain = (trialStart + soa) - performance.now();
+      if (remain > 0) await Util.sleep(remain);
+
+      // Score (only judgable trials)
+      if (i >= N) {
+        const isTarget = seq[i] === seq[i - N];
+        responses.push({ trial: i, isTarget, pressed: pressedThisTrial });
+        if (isTarget && pressedThisTrial) hits++;
+        else if (isTarget && !pressedThisTrial) misses++;
+        else if (!isTarget && pressedThisTrial) fa++;
+        else cr++;
+      }
+    }
+
+    document.removeEventListener('keydown', onKey);
+    stimText.textContent = '完了';
+
+    // d-prime
+    const totalTargets = hits + misses;
+    const totalNonTargets = fa + cr;
+    let hitRate = totalTargets ? hits / totalTargets : 0;
+    let faRate = totalNonTargets ? fa / totalNonTargets : 0;
+    // Snodgrass-Corwin correction
+    if (hitRate === 0) hitRate = 0.5 / totalTargets;
+    if (hitRate === 1) hitRate = 1 - 0.5 / totalTargets;
+    if (faRate === 0) faRate = 0.5 / totalNonTargets;
+    if (faRate === 1) faRate = 1 - 0.5 / totalNonTargets;
+    const dPrime = Util.normInv(hitRate) - Util.normInv(faRate);
+    const accuracy = (hits + cr) / Math.max(1, hits + misses + fa + cr);
+
+    return { hits, misses, fa, cr, dPrime: Number.isFinite(dPrime) ? dPrime : 0, accuracy };
+  },
+  renderResult(s) {
+    const r = s.result;
+    const card = UI.el('div', { class: 'result-card' });
+    card.appendChild(UI.el('div', { class: 'result-label' }, [`N=${s.config.n} の感度 (d-prime)`]));
+    card.appendChild(UI.el('div', { class: 'result-score' }, [r.dPrime.toFixed(2)]));
+    const detail = UI.el('div', { class: 'result-detail' }, [
+      UI.el('div', { class: 'item' }, [UI.el('div', { class: 'v feedback-correct' }, [String(r.hits)]), UI.el('div', { class: 'l' }, ['Hit (的中)'])]),
+      UI.el('div', { class: 'item' }, [UI.el('div', { class: 'v feedback-wrong' }, [String(r.misses)]), UI.el('div', { class: 'l' }, ['Miss (見逃し)'])]),
+      UI.el('div', { class: 'item' }, [UI.el('div', { class: 'v feedback-wrong' }, [String(r.fa)]), UI.el('div', { class: 'l' }, ['誤反応'])]),
+      UI.el('div', { class: 'item' }, [UI.el('div', { class: 'v feedback-correct' }, [String(r.cr)]), UI.el('div', { class: 'l' }, ['正棄却'])]),
+      UI.el('div', { class: 'item', style: 'grid-column:span 2' }, [UI.el('div', { class: 'v' }, [`${Math.round(r.accuracy * 100)}%`]), UI.el('div', { class: 'l' }, ['総合正答率'])])
+    ]);
+    card.appendChild(detail);
+    return card;
+  }
+};
+
+// ============================================================
+// Mode: Word Flash
+// ============================================================
+const WordFlash = {
+  id: 'word_flash',
+  label: '⚡ 瞬間単語記憶',
+  defaultConfig: { count: 5, speed: 'standard', source: 'daily_jp', partial: false },
+  renderConfig(root, cfg) {
+    root.appendChild(UI.el('div', { class: 'form-group' }, [
+      UI.el('label', {}, ['単語数']),
+      this._seg(['4','5','6','8'], [4,5,6,8].indexOf(cfg.count), i => cfg.count = [4,5,6,8][i])
+    ]));
+    root.appendChild(UI.el('div', { class: 'form-group' }, [
+      UI.el('label', {}, ['表示時間']),
+      this._seg(['短い','標準','長い'], ['fast','standard','slow'].indexOf(cfg.speed), i => cfg.speed = ['fast','standard','slow'][i])
+    ]));
+    root.appendChild(UI.el('div', { class: 'form-group' }, [
+      UI.el('label', {}, ['単語ソース']),
+      this._seg(['日常語','漢字熟語','英単語','カスタム'], ['daily_jp','kanji_2','english','custom'].indexOf(cfg.source), i => cfg.source = ['daily_jp','kanji_2','english','custom'][i]),
+      UI.el('div', { class: 'hint' }, ['「カスタム」は設定画面で登録した単語リストを使用します'])
+    ]));
+    root.appendChild(UI.el('div', { class: 'form-group' }, [
+      UI.el('label', {}, ['採点モード']),
+      this._seg(['完全一致','部分点あり'], cfg.partial ? 1 : 0, i => cfg.partial = i === 1),
+      UI.el('div', { class: 'hint' }, ['部分点ありは1文字違いまでを半点として加算します'])
+    ]));
+  },
+  _seg: DigitSpan._seg,
+  _aborted: false,
+  abort() { this._aborted = true; },
+  async run(root, cfg, status) {
+    this._aborted = false;
+    App._currentMode = this;
+    let bank;
+    if (cfg.source === 'custom') {
+      bank = (Storage.get('custom_words', { items: [] }).items || []).filter(Boolean);
+      if (bank.length < cfg.count) {
+        UI.toast('カスタム単語が足りません');
+        return null;
+      }
+    } else {
+      bank = WORD_BANKS[cfg.source];
+    }
+    const words = Util.sample(bank, cfg.count);
+    const speedMap = { fast: 0.7, standard: 1.0, slow: 1.5 };
+    const showMs = Math.max(2500, Math.min(12000, cfg.count * 1000 * speedMap[cfg.speed]));
+
+    // Countdown
+    root.innerHTML = '';
+    const stimArea = UI.el('div', { class: 'stim-area' });
+    const cd = UI.el('div', { class: 'countdown' }, ['3']);
+    stimArea.appendChild(cd);
+    root.appendChild(stimArea);
+    for (let c = 3; c >= 1; c--) {
+      if (this._aborted) return null;
+      cd.textContent = String(c);
+      await Util.sleep(700);
+    }
+
+    // Show grid
+    stimArea.innerHTML = '';
+    const cols = cfg.count <= 4 ? 2 : (cfg.count <= 6 ? 2 : 3);
+    const grid = UI.el('div', { class: `stim-grid cols-${cols}` });
+    Util.shuffle(words).forEach(w => grid.appendChild(UI.el('div', { class: 'word' }, [w])));
+    stimArea.appendChild(grid);
+    status(null, `${cfg.count}語を記憶`);
+    await Util.sleep(showMs);
+    if (this._aborted) return null;
+
+    const shownAt = performance.now();
+
+    // Mask & input
+    root.innerHTML = '';
+    root.appendChild(UI.el('div', { class: 'stim-area' }, [UI.el('div', { class: 'stim-text small' }, ['思い出して入力してください'])]));
+    status(null, '回答中');
+    const inputs = UI.el('div', { class: 'word-inputs' });
+    const fields = [];
+    for (let i = 0; i < cfg.count; i++) {
+      const inp = UI.el('input', { type: 'text', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', placeholder: `${i+1}.` });
+      inputs.appendChild(inp);
+      fields.push(inp);
+    }
+    root.appendChild(inputs);
+    const submitBtn = UI.el('button', { class: 'btn' }, ['採点する']);
+    root.appendChild(submitBtn);
+
+    fields[0].focus();
+    fields.forEach((inp, i) => {
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (i < fields.length - 1) fields[i + 1].focus();
+          else submit();
+        }
+      });
+    });
+
+    let resolveInput;
+    const inputPromise = new Promise(res => { resolveInput = res; });
+    const submit = () => resolveInput(fields.map(f => f.value.trim()));
+    submitBtn.addEventListener('click', submit);
+
+    const userAnswers = await inputPromise;
+    if (this._aborted) return null;
+    const rtMs = Math.round(performance.now() - shownAt);
+
+    // Score (order-independent)
+    const remaining = words.slice();
+    let exact = 0, partial = 0;
+    const matches = [];
+    userAnswers.forEach(ans => {
+      if (!ans) { matches.push({ ans, kind: 'empty', target: null }); return; }
+      // Try exact first
+      const ei = remaining.findIndex(w => w === ans);
+      if (ei >= 0) {
+        exact++;
+        matches.push({ ans, kind: 'exact', target: remaining[ei] });
+        remaining.splice(ei, 1);
+        return;
+      }
+      // Partial: edit distance 1 within remaining
+      if (cfg.partial) {
+        let best = -1, bestD = Infinity;
+        for (let i = 0; i < remaining.length; i++) {
+          const d = Util.editDistance(ans, remaining[i]);
+          if (d <= 1 && d < bestD) { best = i; bestD = d; }
+        }
+        if (best >= 0) {
+          partial++;
+          matches.push({ ans, kind: 'partial', target: remaining[best] });
+          remaining.splice(best, 1);
+          return;
+        }
+      }
+      matches.push({ ans, kind: 'wrong', target: null });
+    });
+    const points = exact + partial * 0.5;
+    const accuracy = points / cfg.count;
+
+    return { shown: cfg.count, exact, partial, accuracy, rtMs, words, matches };
+  },
+  renderResult(s) {
+    const r = s.result;
+    const card = UI.el('div', { class: 'result-card' });
+    card.appendChild(UI.el('div', { class: 'result-label' }, [`正答率 (${s.config.count}語中)`]));
+    card.appendChild(UI.el('div', { class: 'result-score' }, [`${Math.round(r.accuracy * 100)}%`]));
+    const detail = UI.el('div', { class: 'result-detail' }, [
+      UI.el('div', { class: 'item' }, [UI.el('div', { class: 'v feedback-correct' }, [String(r.exact)]), UI.el('div', { class: 'l' }, ['完全正解'])]),
+      UI.el('div', { class: 'item' }, [UI.el('div', { class: 'v', style: 'color:var(--warning)' }, [String(r.partial)]), UI.el('div', { class: 'l' }, ['部分正解'])]),
+      UI.el('div', { class: 'item', style: 'grid-column:span 2' }, [UI.el('div', { class: 'v' }, [`${(r.rtMs / 1000).toFixed(1)}秒`]), UI.el('div', { class: 'l' }, ['回答時間'])])
+    ]);
+    card.appendChild(detail);
+    // Word breakdown
+    const list = UI.el('div', { style: 'margin-top:16px;text-align:left;display:flex;flex-direction:column;gap:4px' });
+    list.appendChild(UI.el('div', { class: 'result-label', style: 'margin-bottom:4px' }, ['出題された単語']));
+    r.words.forEach(w => {
+      const matched = r.matches.find(m => m.target === w);
+      const kind = matched ? matched.kind : 'wrong';
+      const color = kind === 'exact' ? 'var(--success)' : (kind === 'partial' ? 'var(--warning)' : 'var(--danger)');
+      const mark = kind === 'exact' ? '✓' : (kind === 'partial' ? '△' : '✗');
+      list.appendChild(UI.el('div', { style: `color:${color}` }, [`${mark} ${w}${kind === 'partial' && matched ? `  (入力: ${matched.ans})` : ''}`]));
+    });
+    card.appendChild(list);
+    return card;
+  }
+};
+
+// ============================================================
+// Modes registry
+// ============================================================
+const MODES = {
+  digit_span: DigitSpan,
+  n_back: NBack,
+  word_flash: WordFlash
+};
+
+// ============================================================
+// Bootstrap
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => App.init());
+
+</script>
+</body>
+</html>
